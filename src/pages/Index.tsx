@@ -11,7 +11,7 @@ import AddTaskButton from '@/components/AddTaskButton';
 import AddTaskSheetContent from '@/components/AddTaskSheetContent';
 import { Drawer } from '@/components/ui/drawer';
 import { format } from 'date-fns';
-import EmptyState from '@/components/EmptyState'; // Importar o novo componente
+import EmptyState from '@/components/EmptyState';
 
 interface Task {
   id: string;
@@ -41,6 +41,10 @@ const Index: React.FC = () => {
     );
   };
 
+  const handleDeleteTask = (id: string) => {
+    setTasks(prevTasks => prevTasks.filter(task => task.id !== id));
+  };
+
   const handleAddTask = (title: string, description: string, dateTime?: Date, priority?: number) => {
     const newTask: Task = {
       id: String(Date.now()),
@@ -49,7 +53,7 @@ const Index: React.FC = () => {
       time: dateTime ? format(dateTime, "PPP 'at' h:mm a") : 'No time set',
       completed: false,
       dateTime: dateTime,
-      priority: priority, // Armazenar a prioridade
+      priority: priority,
     };
     setTasks(prevTasks => [...prevTasks, newTask]);
   };
@@ -76,6 +80,7 @@ const Index: React.FC = () => {
                   key={task.id}
                   {...task}
                   onToggleComplete={() => handleToggleComplete(task.id)}
+                  onDeleteTask={handleDeleteTask} // Passar a função de exclusão
                 />
               ))}
             </div>
@@ -91,6 +96,7 @@ const Index: React.FC = () => {
                       key={task.id}
                       {...task}
                       onToggleComplete={() => handleToggleComplete(task.id)}
+                      onDeleteTask={handleDeleteTask} // Passar a função de exclusão
                     />
                   ))}
                 </div>

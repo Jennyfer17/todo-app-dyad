@@ -2,18 +2,20 @@
 
 import React from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Flag } from 'lucide-react';
+import { Flag, Trash2 } from 'lucide-react'; // Importar Trash2
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button'; // Certificar-se de que Button está importado
 
 interface TaskItemProps {
   id: string;
   title: string;
   time: string;
   category?: 'University' | 'Home' | 'Work';
-  priority?: number; // Adicionar prioridade
+  priority?: number;
   completed: boolean;
   description?: string;
   onToggleComplete: (id: string) => void;
+  onDeleteTask: (id: string) => void; // Adicionar prop para deletar tarefa
 }
 
 const TaskItem: React.FC<TaskItemProps> = ({
@@ -25,6 +27,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
   completed,
   description,
   onToggleComplete,
+  onDeleteTask, // Desestruturar a nova prop
 }) => {
   const getCategoryColor = (category?: 'University' | 'Home' | 'Work') => {
     switch (category) {
@@ -35,7 +38,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
     }
   };
 
-  const getPriorityColorClass = (priority?: number) => {
+  const getPriorityFlagColorClass = (priority?: number) => {
     switch (priority) {
       case 1: return "text-red-500";
       case 2: return "text-orange-500";
@@ -73,9 +76,6 @@ const TaskItem: React.FC<TaskItemProps> = ({
         </p>
       </div>
       <div className="flex items-center space-x-2 ml-4">
-        {priority !== undefined && (
-          <Flag className={cn("h-5 w-5", getPriorityColorClass(priority))} />
-        )}
         {category && (
           <span
             className={cn(
@@ -86,6 +86,24 @@ const TaskItem: React.FC<TaskItemProps> = ({
             {category}
           </span>
         )}
+        {priority !== undefined && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 px-3 py-1 rounded-md bg-gray-700 border-gray-600 text-white hover:bg-gray-600"
+          >
+            <Flag className={cn("h-4 w-4 mr-1", getPriorityFlagColorClass(priority))} />
+            P {priority}
+          </Button>
+        )}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-gray-400 hover:text-red-500"
+          onClick={() => onDeleteTask(id)}
+        >
+          <Trash2 className="h-5 w-5" />
+        </Button>
       </div>
     </div>
   );
