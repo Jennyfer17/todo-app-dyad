@@ -7,7 +7,7 @@ interface Task {
   id: string;
   title: string;
   time: string;
-  category?: 'University' | 'Home' | 'Work';
+  category?: string; // Alterado para string para permitir categorias personalizadas
   priority?: number;
   completed: boolean;
   description?: string;
@@ -16,7 +16,7 @@ interface Task {
 
 interface TaskContextType {
   tasks: Task[];
-  addTask: (title: string, description: string, dateTime?: Date, priority?: number) => void;
+  addTask: (title: string, description: string, dateTime?: Date, priority?: number, category?: string) => void; // Adicionado category
   toggleComplete: (id: string) => void;
   deleteTask: (id: string) => void;
   updateTask: (id: string, updatedFields: Partial<Task>) => void;
@@ -32,7 +32,7 @@ export const TaskProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     { id: '4', title: 'Buy Grocery', time: 'Today At 16:45', completed: true, description: 'Milk, eggs, bread, vegetables', dateTime: new Date() },
   ]);
 
-  const addTask = (title: string, description: string, dateTime?: Date, priority?: number) => {
+  const addTask = (title: string, description: string, dateTime?: Date, priority?: number, category?: string) => {
     const newTask: Task = {
       id: String(Date.now()),
       title,
@@ -41,6 +41,7 @@ export const TaskProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       completed: false,
       dateTime: dateTime,
       priority: priority,
+      category: category, // Atribuir a categoria
     };
     setTasks(prevTasks => [...prevTasks, newTask]);
   };
