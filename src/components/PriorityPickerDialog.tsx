@@ -55,7 +55,7 @@ export const PriorityPickerDialog: React.FC<PriorityPickerDialogProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[350px] bg-gray-800 text-white border-gray-700 p-6">
         <DialogHeader className="text-center">
-          <DialogTitle className="text-xl font-bold text-white">Select Priority</DialogTitle>
+          <DialogTitle className="text-xl font-bold text-white">Task Priority</DialogTitle> {/* Título atualizado aqui */}
         </DialogHeader>
         <div className="grid grid-cols-2 gap-4 py-4">
           {priorities.map((p) => (
