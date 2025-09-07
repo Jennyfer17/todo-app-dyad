@@ -11,23 +11,32 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Clock, Tag, Flag, Send } from 'lucide-react';
+import { DateTimePickerDialog } from '@/components/DateTimePickerDialog'; // Importar o novo componente
+import { format } from 'date-fns'; // Para formatar a exibição da data/hora
 
 interface AddTaskSheetContentProps {
   onOpenChange: (open: boolean) => void;
-  onAddTask: (title: string, description: string) => void;
+  onAddTask: (title: string, description: string, dateTime?: Date) => void; // Adicionar parâmetro dateTime
 }
 
 const AddTaskSheetContent: React.FC<AddTaskSheetContentProps> = ({ onOpenChange, onAddTask }) => {
   const [taskTitle, setTaskTitle] = useState('');
   const [taskDescription, setTaskDescription] = useState('');
+  const [isDateTimePickerOpen, setIsDateTimePickerOpen] = useState(false);
+  const [selectedTaskDateTime, setSelectedTaskDateTime] = useState<Date | undefined>(undefined);
 
   const handleSubmit = () => {
     if (taskTitle.trim()) {
-      onAddTask(taskTitle, taskDescription);
+      onAddTask(taskTitle, taskDescription, selectedTaskDateTime); // Passar dateTime
       setTaskTitle('');
       setTaskDescription('');
-      onOpenChange(false); // Close the sheet after adding
+      setSelectedTaskDateTime(undefined); // Resetar data/hora
+      onOpenChange(false);
     }
+  };
+
+  const handleDateTimeSelect = (dateTime: Date | undefined) => {
+    setSelectedTaskDateTime(dateTime);
   };
 
   return (
@@ -50,9 +59,14 @@ const AddTaskSheetContent: React.FC<AddTaskSheetContentProps> = ({ onOpenChange,
             value={taskDescription}
             onChange={(e) => setTaskDescription(e.target.value)}
           />
+          {selectedTaskDateTime && (
+            <p className="text-sm text-gray-400 mb-2">
+              Selected: {format(selectedTaskDateTime, "PPP 'at' h:mm a")}
+            </p>
+          )}
           <div className="flex justify-between items-center mb-4">
             <div className="flex space-x-4">
-              <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white">
+              <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white" onClick={() => setIsDateTimePickerOpen(true)}>
                 <Clock className="h-5 w-5" />
               </Button>
               <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white">
@@ -73,6 +87,13 @@ const AddTaskSheetContent: React.FC<AddTaskSheetContentProps> = ({ onOpenChange,
           </div>
         </div>
       </div>
+
+      <DateTimePickerDialog
+        open={isDateTimePickerOpen}
+        onOpenChange={setIsDateTimePickerOpen}
+        onDateTimeSelect={handleDateTimeSelect}
+        initialDateTime={selectedTaskDateTime}
+      />
     </DrawerContent>
   );
 };

@@ -8,25 +8,27 @@ import FilterDropdown from '@/components/FilterDropdown';
 import TaskItem from '@/components/TaskItem';
 import BottomNavigation from '@/components/BottomNavigation';
 import AddTaskButton from '@/components/AddTaskButton';
-import AddTaskSheetContent from '@/components/AddTaskSheetContent'; // Import the renamed component
-import { Drawer } from '@/components/ui/drawer'; // Import Drawer
+import AddTaskSheetContent from '@/components/AddTaskSheetContent';
+import { Drawer } from '@/components/ui/drawer';
+import { format } from 'date-fns'; // Importar format para exibir a data/hora
 
 interface Task {
   id: string;
   title: string;
-  time: string;
+  time: string; // Esta será derivada de dateTime
   category?: 'University' | 'Home' | 'Work';
   priority?: number;
   completed: boolean;
   description?: string;
+  dateTime?: Date; // Adicionar campo opcional dateTime
 }
 
 const Index: React.FC = () => {
   const [tasks, setTasks] = useState<Task[]>([
-    { id: '1', title: 'Do Math Homework', time: 'Today At 16:45', category: 'University', priority: 1, completed: false, description: 'Do chapter 2 to 5 for next week' },
-    { id: '2', title: 'Tack out dogs', time: 'Today At 18:20', category: 'Home', priority: 2, completed: false, description: 'Walk the dogs for 30 minutes' },
-    { id: '3', title: 'Business meeting with CEO', time: 'Today At 08:15', category: 'Work', priority: 3, completed: false, description: 'Prepare presentation slides' },
-    { id: '4', title: 'Buy Grocery', time: 'Today At 16:45', completed: true, description: 'Milk, eggs, bread, vegetables' },
+    { id: '1', title: 'Do Math Homework', time: 'Today At 16:45', category: 'University', priority: 1, completed: false, description: 'Do chapter 2 to 5 for next week', dateTime: new Date() },
+    { id: '2', title: 'Tack out dogs', time: 'Today At 18:20', category: 'Home', priority: 2, completed: false, description: 'Walk the dogs for 30 minutes', dateTime: new Date() },
+    { id: '3', title: 'Business meeting with CEO', time: 'Today At 08:15', category: 'Work', priority: 3, completed: false, description: 'Prepare presentation slides', dateTime: new Date() },
+    { id: '4', title: 'Buy Grocery', time: 'Today At 16:45', completed: true, description: 'Milk, eggs, bread, vegetables', dateTime: new Date() },
   ]);
   const [isAddTaskSheetOpen, setIsAddTaskSheetOpen] = useState(false);
 
@@ -38,13 +40,14 @@ const Index: React.FC = () => {
     );
   };
 
-  const handleAddTask = (title: string, description: string) => {
+  const handleAddTask = (title: string, description: string, dateTime?: Date) => {
     const newTask: Task = {
-      id: String(Date.now()), // Simple unique ID
+      id: String(Date.now()), // ID simples e único
       title,
       description,
-      time: 'Today', // Default for now
+      time: dateTime ? format(dateTime, "PPP 'at' h:mm a") : 'No time set', // Formatar a hora para exibição
       completed: false,
+      dateTime: dateTime,
     };
     setTasks(prevTasks => [...prevTasks, newTask]);
   };
@@ -89,7 +92,6 @@ const Index: React.FC = () => {
         )}
       </div>
       
-      {/* Correct Drawer implementation */}
       <Drawer open={isAddTaskSheetOpen} onOpenChange={setIsAddTaskSheetOpen}>
         <AddTaskButton onClick={() => setIsAddTaskSheetOpen(true)} />
         <AddTaskSheetContent
