@@ -8,7 +8,8 @@ import FilterDropdown from '@/components/FilterDropdown';
 import TaskItem from '@/components/TaskItem';
 import BottomNavigation from '@/components/BottomNavigation';
 import AddTaskButton from '@/components/AddTaskButton';
-import AddTaskSheet from '@/components/AddTaskSheet'; // Import the new sheet component
+import AddTaskSheetContent from '@/components/AddTaskSheetContent'; // Import the renamed component
+import { Drawer } from '@/components/ui/drawer'; // Import Drawer
 
 interface Task {
   id: string;
@@ -17,7 +18,7 @@ interface Task {
   category?: 'University' | 'Home' | 'Work';
   priority?: number;
   completed: boolean;
-  description?: string; // Added description field
+  description?: string;
 }
 
 const Index: React.FC = () => {
@@ -87,14 +88,18 @@ const Index: React.FC = () => {
           </div>
         )}
       </div>
-      <AddTaskButton onClick={() => setIsAddTaskSheetOpen(true)} />
+      
+      {/* Correct Drawer implementation */}
+      <Drawer open={isAddTaskSheetOpen} onOpenChange={setIsAddTaskSheetOpen}>
+        <AddTaskButton onClick={() => setIsAddTaskSheetOpen(true)} />
+        <AddTaskSheetContent
+          onOpenChange={setIsAddTaskSheetOpen}
+          onAddTask={handleAddTask}
+        />
+      </Drawer>
+
       <BottomNavigation />
       <MadeWithDyad />
-      <AddTaskSheet
-        isOpen={isAddTaskSheetOpen}
-        onOpenChange={setIsAddTaskSheetOpen}
-        onAddTask={handleAddTask}
-      />
     </div>
   );
 };
