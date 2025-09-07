@@ -8,14 +8,16 @@ import { Button } from '@/components/ui/button';
 import { X, RefreshCw, Pencil, Clock, MapPin, Flag, Share2, Trash2, GraduationCap, Home, Briefcase } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DeleteConfirmationDialog } from '@/components/DeleteConfirmationDialog';
+import { EditTaskDialog } from '@/components/EditTaskDialog'; // Importar o novo diálogo de edição
 
 const TaskDetailsPage: React.FC = () => {
   const { taskId } = useParams<{ taskId: string }>();
   const navigate = useNavigate();
-  const { tasks, toggleComplete, deleteTask } = useTaskContext();
+  const { tasks, toggleComplete, deleteTask, updateTask } = useTaskContext(); // Adicionar updateTask
   const task = tasks.find(t => t.id === taskId);
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false); // Estado para controlar o diálogo de edição
 
   if (!task) {
     return (
@@ -54,6 +56,14 @@ const TaskDetailsPage: React.FC = () => {
     navigate('/'); // Voltar para a página inicial após a exclusão
   };
 
+  const handleEditClick = () => {
+    setIsEditDialogOpen(true); // Abrir o diálogo de edição
+  };
+
+  const handleSaveEdit = (newTitle: string, newDescription: string) => {
+    updateTask(task.id, { title: newTitle, description: newDescription }); // Salvar as alterações
+  };
+
   return (
     <div className="min-h-screen bg-gray-900 text-white flex flex-col p-4">
       {/* Header */}
@@ -65,7 +75,7 @@ const TaskDetailsPage: React.FC = () => {
           <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white">
             <RefreshCw className="h-6 w-6" />
           </Button>
-          <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white">
+          <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white" onClick={handleEditClick}>
             <Pencil className="h-6 w-6" />
           </Button>
         </div>
@@ -152,7 +162,7 @@ const TaskDetailsPage: React.FC = () => {
 
       {/* Edit Task Button */}
       <div className="mt-8">
-        <Button className="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white text-lg font-semibold rounded-lg">
+        <Button className="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white text-lg font-semibold rounded-lg" onClick={handleEditClick}>
           Edit Task
         </Button>
       </div>
@@ -162,6 +172,14 @@ const TaskDetailsPage: React.FC = () => {
         onOpenChange={setIsDeleteDialogOpen}
         onConfirm={handleConfirmDelete}
         taskTitle={task.title}
+      />
+
+      <EditTaskDialog
+        open={isEditDialogOpen}
+        onOpenChange={setIsEditDialogOpen}
+        onSave={handleSaveEdit}
+        currentTitle={task.title}
+        currentDescription={task.description}
       />
     </div>
   );
