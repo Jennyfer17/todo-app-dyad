@@ -1,10 +1,11 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Flag, Trash2 } from 'lucide-react'; // Importar Trash2
+import { Flag, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button'; // Certificar-se de que Button está importado
+import { Button } from '@/components/ui/button';
+import { DeleteConfirmationDialog } from './DeleteConfirmationDialog'; // Importar o novo diálogo
 
 interface TaskItemProps {
   id: string;
@@ -15,7 +16,7 @@ interface TaskItemProps {
   completed: boolean;
   description?: string;
   onToggleComplete: (id: string) => void;
-  onDeleteTask: (id: string) => void; // Adicionar prop para deletar tarefa
+  onDeleteTask: (id: string) => void;
 }
 
 const TaskItem: React.FC<TaskItemProps> = ({
@@ -27,8 +28,10 @@ const TaskItem: React.FC<TaskItemProps> = ({
   completed,
   description,
   onToggleComplete,
-  onDeleteTask, // Desestruturar a nova prop
+  onDeleteTask,
 }) => {
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false); // Estado para controlar o diálogo
+
   const getCategoryColor = (category?: 'University' | 'Home' | 'Work') => {
     switch (category) {
       case 'University': return 'bg-blue-500';
@@ -48,64 +51,81 @@ const TaskItem: React.FC<TaskItemProps> = ({
     }
   };
 
+  const handleDeleteClick = () => {
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    onDeleteTask(id);
+  };
+
   return (
-    <div
-      className={cn(
-        "flex items-center p-4 rounded-lg shadow-md transition-all duration-200",
-        completed ? "bg-gray-700 opacity-60 line-through" : "bg-gray-800"
-      )}
-    >
-      <Checkbox
-        id={`task-${id}`}
-        checked={completed}
-        onCheckedChange={() => onToggleComplete(id)}
-        className="mr-4 border-gray-500 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600"
-      />
-      <div className="flex-grow">
-        <label
-          htmlFor={`task-${id}`}
-          className={cn(
-            "text-lg font-medium cursor-pointer",
-            completed ? "text-gray-400" : "text-white"
-          )}
-        >
-          {title}
-        </label>
-        <p className={cn("text-sm", completed ? "text-gray-500" : "text-gray-400")}>
-          {time}
-        </p>
-      </div>
-      <div className="flex items-center space-x-2 ml-4">
-        {category && (
-          <span
+    <>
+      <div
+        className={cn(
+          "flex items-center p-4 rounded-lg shadow-md transition-all duration-200",
+          completed ? "bg-gray-700 opacity-60 line-through" : "bg-gray-800"
+        )}
+      >
+        <Checkbox
+          id={`task-${id}`}
+          checked={completed}
+          onCheckedChange={() => onToggleComplete(id)}
+          className="mr-4 border-gray-500 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600"
+        />
+        <div className="flex-grow">
+          <label
+            htmlFor={`task-${id}`}
             className={cn(
-              "px-2 py-1 rounded-full text-xs font-semibold text-white",
-              getCategoryColor(category)
+              "text-lg font-medium cursor-pointer",
+              completed ? "text-gray-400" : "text-white"
             )}
           >
-            {category}
-          </span>
-        )}
-        {priority !== undefined && (
+            {title}
+          </label>
+          <p className={cn("text-sm", completed ? "text-gray-500" : "text-gray-400")}>
+            {time}
+          </p>
+        </div>
+        <div className="flex items-center space-x-2 ml-4">
+          {category && (
+            <span
+              className={cn(
+                "px-2 py-1 rounded-full text-xs font-semibold text-white",
+                getCategoryColor(category)
+              )}
+            >
+              {category}
+            </span>
+          )}
+          {priority !== undefined && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 px-3 py-1 rounded-md bg-gray-700 border-gray-600 text-white hover:bg-gray-600"
+            >
+              <Flag className={cn("h-4 w-4 mr-1", getPriorityFlagColorClass(priority))} />
+              P {priority}
+            </Button>
+          )}
           <Button
-            variant="outline"
-            size="sm"
-            className="h-8 px-3 py-1 rounded-md bg-gray-700 border-gray-600 text-white hover:bg-gray-600"
+            variant="ghost"
+            size="icon"
+            className="text-gray-400 hover:text-red-500"
+            onClick={handleDeleteClick} // Abrir o diálogo de confirmação
           >
-            <Flag className={cn("h-4 w-4 mr-1", getPriorityFlagColorClass(priority))} />
-            P {priority}
+            <Trash2 className="h-5 w-5" />
           </Button>
-        )}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="text-gray-400 hover:text-red-500"
-          onClick={() => onDeleteTask(id)}
-        >
-          <Trash2 className="h-5 w-5" />
-        </Button>
+        </div>
       </div>
-    </div>
+
+      <DeleteConfirmationDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        onConfirm={handleConfirmDelete}
+        taskTitle={title}
+      />
+    </>
   );
 };
 
