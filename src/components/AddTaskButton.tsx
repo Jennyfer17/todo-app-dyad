@@ -3,15 +3,23 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DrawerTrigger } from '@/components/ui/drawer';
 
-const AddTaskButton: React.FC = () => {
+interface AddTaskButtonProps {
+  onClick: () => void;
+}
+
+const AddTaskButton: React.FC<AddTaskButtonProps> = ({ onClick }) => {
   return (
-    <Button
-      className="fixed bottom-10 left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-blue-600 hover:bg-blue-700 flex items-center justify-center shadow-lg z-50"
-      size="icon"
-    >
-      <Plus className="h-8 w-8 text-white" />
-    </Button>
+    <DrawerTrigger asChild>
+      <Button
+        className="fixed bottom-10 left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-blue-600 hover:bg-blue-700 flex items-center justify-center shadow-lg z-50"
+        size="icon"
+        onClick={onClick}
+      >
+        <Plus className="h-8 w-8 text-white" />
+      </Button>
+    </DrawerTrigger>
   );
 };
 

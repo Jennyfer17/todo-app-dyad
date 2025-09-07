@@ -8,23 +8,26 @@ import FilterDropdown from '@/components/FilterDropdown';
 import TaskItem from '@/components/TaskItem';
 import BottomNavigation from '@/components/BottomNavigation';
 import AddTaskButton from '@/components/AddTaskButton';
+import AddTaskSheet from '@/components/AddTaskSheet'; // Import the new sheet component
 
 interface Task {
-  id: string; 
+  id: string;
   title: string;
   time: string;
   category?: 'University' | 'Home' | 'Work';
   priority?: number;
   completed: boolean;
+  description?: string; // Added description field
 }
 
 const Index: React.FC = () => {
   const [tasks, setTasks] = useState<Task[]>([
-    { id: '1', title: 'Do Math Homework', time: 'Today At 16:45', category: 'University', priority: 1, completed: false },
-    { id: '2', title: 'Tack out dogs', time: 'Today At 18:20', category: 'Home', priority: 2, completed: false },
-    { id: '3', title: 'Business meeting with CEO', time: 'Today At 08:15', category: 'Work', priority: 3, completed: false },
-    { id: '4', title: 'Buy Grocery', time: 'Today At 16:45', completed: true },
+    { id: '1', title: 'Do Math Homework', time: 'Today At 16:45', category: 'University', priority: 1, completed: false, description: 'Do chapter 2 to 5 for next week' },
+    { id: '2', title: 'Tack out dogs', time: 'Today At 18:20', category: 'Home', priority: 2, completed: false, description: 'Walk the dogs for 30 minutes' },
+    { id: '3', title: 'Business meeting with CEO', time: 'Today At 08:15', category: 'Work', priority: 3, completed: false, description: 'Prepare presentation slides' },
+    { id: '4', title: 'Buy Grocery', time: 'Today At 16:45', completed: true, description: 'Milk, eggs, bread, vegetables' },
   ]);
+  const [isAddTaskSheetOpen, setIsAddTaskSheetOpen] = useState(false);
 
   const handleToggleComplete = (id: string) => {
     setTasks(prevTasks =>
@@ -34,11 +37,22 @@ const Index: React.FC = () => {
     );
   };
 
+  const handleAddTask = (title: string, description: string) => {
+    const newTask: Task = {
+      id: String(Date.now()), // Simple unique ID
+      title,
+      description,
+      time: 'Today', // Default for now
+      completed: false,
+    };
+    setTasks(prevTasks => [...prevTasks, newTask]);
+  };
+
   const activeTasks = tasks.filter(task => !task.completed);
   const completedTasks = tasks.filter(task => task.completed);
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-900 text-white pb-20"> {/* Added pb-20 for bottom nav */}
+    <div className="min-h-screen flex flex-col bg-gray-900 text-white pb-20">
       <Header />
       <div className="flex-grow p-4">
         <SearchBar />
@@ -73,9 +87,14 @@ const Index: React.FC = () => {
           </div>
         )}
       </div>
-      <AddTaskButton />
+      <AddTaskButton onClick={() => setIsAddTaskSheetOpen(true)} />
       <BottomNavigation />
       <MadeWithDyad />
+      <AddTaskSheet
+        isOpen={isAddTaskSheetOpen}
+        onOpenChange={setIsAddTaskSheetOpen}
+        onAddTask={handleAddTask}
+      />
     </div>
   );
 };
