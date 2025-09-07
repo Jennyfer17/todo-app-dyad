@@ -46,7 +46,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
       </div>
       <div className="flex items-center gap-2">
         {category && (
-          <Badge className={`px-3 py-1 rounded-full text-xs ${categoryColors[category]}`}>
+          <Badge className={`px-3 py-1 rounded-sm text-xs ${categoryColors[category]}`}>
             {categoryIcons[category]}
             {category}
           </Badge>
