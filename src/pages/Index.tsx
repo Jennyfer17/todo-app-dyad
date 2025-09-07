@@ -10,17 +10,18 @@ import BottomNavigation from '@/components/BottomNavigation';
 import AddTaskButton from '@/components/AddTaskButton';
 import AddTaskSheetContent from '@/components/AddTaskSheetContent';
 import { Drawer } from '@/components/ui/drawer';
-import { format } from 'date-fns'; // Importar format para exibir a data/hora
+import { format } from 'date-fns';
+import EmptyState from '@/components/EmptyState'; // Importar o novo componente
 
 interface Task {
   id: string;
   title: string;
-  time: string; // Esta será derivada de dateTime
+  time: string;
   category?: 'University' | 'Home' | 'Work';
   priority?: number;
   completed: boolean;
   description?: string;
-  dateTime?: Date; // Adicionar campo opcional dateTime
+  dateTime?: Date;
 }
 
 const Index: React.FC = () => {
@@ -40,14 +41,15 @@ const Index: React.FC = () => {
     );
   };
 
-  const handleAddTask = (title: string, description: string, dateTime?: Date) => {
+  const handleAddTask = (title: string, description: string, dateTime?: Date, priority?: number) => {
     const newTask: Task = {
-      id: String(Date.now()), // ID simples e único
+      id: String(Date.now()),
       title,
       description,
-      time: dateTime ? format(dateTime, "PPP 'at' h:mm a") : 'No time set', // Formatar a hora para exibição
+      time: dateTime ? format(dateTime, "PPP 'at' h:mm a") : 'No time set',
       completed: false,
       dateTime: dateTime,
+      priority: priority, // Armazenar a prioridade
     };
     setTasks(prevTasks => [...prevTasks, newTask]);
   };
@@ -64,23 +66,12 @@ const Index: React.FC = () => {
           <FilterDropdown label="Today" />
         </div>
 
-        <div className="space-y-3">
-          {activeTasks.map(task => (
-            <TaskItem
-              key={task.id}
-              {...task}
-              onToggleComplete={() => handleToggleComplete(task.id)}
-            />
-          ))}
-        </div>
-
-        {completedTasks.length > 0 && (
-          <div className="mt-8">
-            <div className="flex items-center gap-2 mb-4">
-              <FilterDropdown label="Completed" />
-            </div>
+        {tasks.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <>
             <div className="space-y-3">
-              {completedTasks.map(task => (
+              {activeTasks.map(task => (
                 <TaskItem
                   key={task.id}
                   {...task}
@@ -88,7 +79,24 @@ const Index: React.FC = () => {
                 />
               ))}
             </div>
-          </div>
+
+            {completedTasks.length > 0 && (
+              <div className="mt-8">
+                <div className="flex items-center gap-2 mb-4">
+                  <FilterDropdown label="Completed" />
+                </div>
+                <div className="space-y-3">
+                  {completedTasks.map(task => (
+                    <TaskItem
+                      key={task.id}
+                      {...task}
+                      onToggleComplete={() => handleToggleComplete(task.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
       

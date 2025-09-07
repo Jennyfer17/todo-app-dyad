@@ -11,12 +11,13 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Clock, Tag, Flag, Send } from 'lucide-react';
-import { DateTimePickerDialog } from '@/components/DateTimePickerDialog'; // Importar o novo componente
-import { format } from 'date-fns'; // Para formatar a exibição da data/hora
+import { DateTimePickerDialog } from '@/components/DateTimePickerDialog';
+import { PriorityPickerDialog } from '@/components/PriorityPickerDialog'; // Importar o novo componente
+import { format } from 'date-fns';
 
 interface AddTaskSheetContentProps {
   onOpenChange: (open: boolean) => void;
-  onAddTask: (title: string, description: string, dateTime?: Date) => void; // Adicionar parâmetro dateTime
+  onAddTask: (title: string, description: string, dateTime?: Date, priority?: number) => void; // Adicionar parâmetro priority
 }
 
 const AddTaskSheetContent: React.FC<AddTaskSheetContentProps> = ({ onOpenChange, onAddTask }) => {
@@ -24,19 +25,36 @@ const AddTaskSheetContent: React.FC<AddTaskSheetContentProps> = ({ onOpenChange,
   const [taskDescription, setTaskDescription] = useState('');
   const [isDateTimePickerOpen, setIsDateTimePickerOpen] = useState(false);
   const [selectedTaskDateTime, setSelectedTaskDateTime] = useState<Date | undefined>(undefined);
+  const [isPriorityPickerOpen, setIsPriorityPickerOpen] = useState(false); // Estado para o seletor de prioridade
+  const [selectedTaskPriority, setSelectedTaskPriority] = useState<number | undefined>(undefined); // Estado para a prioridade selecionada
 
   const handleSubmit = () => {
     if (taskTitle.trim()) {
-      onAddTask(taskTitle, taskDescription, selectedTaskDateTime); // Passar dateTime
+      onAddTask(taskTitle, taskDescription, selectedTaskDateTime, selectedTaskPriority); // Passar dateTime e priority
       setTaskTitle('');
       setTaskDescription('');
-      setSelectedTaskDateTime(undefined); // Resetar data/hora
+      setSelectedTaskDateTime(undefined);
+      setSelectedTaskPriority(undefined); // Resetar prioridade
       onOpenChange(false);
     }
   };
 
   const handleDateTimeSelect = (dateTime: Date | undefined) => {
     setSelectedTaskDateTime(dateTime);
+  };
+
+  const handlePrioritySelect = (priority: number | undefined) => {
+    setSelectedTaskPriority(priority);
+  };
+
+  const getPriorityColorClass = (priority?: number) => {
+    switch (priority) {
+      case 1: return "text-red-500";
+      case 2: return "text-orange-500";
+      case 3: return "text-yellow-500";
+      case 4: return "text-green-500";
+      default: return "text-gray-400";
+    }
   };
 
   return (
@@ -61,7 +79,12 @@ const AddTaskSheetContent: React.FC<AddTaskSheetContentProps> = ({ onOpenChange,
           />
           {selectedTaskDateTime && (
             <p className="text-sm text-gray-400 mb-2">
-              Selected: {format(selectedTaskDateTime, "PPP 'at' h:mm a")}
+              Selected Date/Time: {format(selectedTaskDateTime, "PPP 'at' h:mm a")}
+            </p>
+          )}
+          {selectedTaskPriority !== undefined && (
+            <p className="text-sm text-gray-400 mb-2">
+              Selected Priority: <span className={getPriorityColorClass(selectedTaskPriority)}>Priority {selectedTaskPriority}</span>
             </p>
           )}
           <div className="flex justify-between items-center mb-4">
@@ -72,8 +95,8 @@ const AddTaskSheetContent: React.FC<AddTaskSheetContentProps> = ({ onOpenChange,
               <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white">
                 <Tag className="h-5 w-5" />
               </Button>
-              <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white">
-                <Flag className="h-5 w-5" />
+              <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white" onClick={() => setIsPriorityPickerOpen(true)}>
+                <Flag className={`h-5 w-5 ${getPriorityColorClass(selectedTaskPriority)}`} />
               </Button>
             </div>
             <Button
@@ -93,6 +116,13 @@ const AddTaskSheetContent: React.FC<AddTaskSheetContentProps> = ({ onOpenChange,
         onOpenChange={setIsDateTimePickerOpen}
         onDateTimeSelect={handleDateTimeSelect}
         initialDateTime={selectedTaskDateTime}
+      />
+
+      <PriorityPickerDialog
+        open={isPriorityPickerOpen}
+        onOpenChange={setIsPriorityPickerOpen}
+        onPrioritySelect={handlePrioritySelect}
+        initialPriority={selectedTaskPriority}
       />
     </DrawerContent>
   );

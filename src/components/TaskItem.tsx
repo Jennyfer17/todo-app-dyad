@@ -1,61 +1,90 @@
 "use client";
 
 import React from 'react';
-import { Circle, CheckCircle, Bookmark, GraduationCap, Home, Briefcase } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Flag } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface TaskItemProps {
+  id: string;
   title: string;
   time: string;
   category?: 'University' | 'Home' | 'Work';
-  priority?: number;
+  priority?: number; // Adicionar prioridade
   completed: boolean;
-  onToggleComplete: () => void;
+  description?: string;
+  onToggleComplete: (id: string) => void;
 }
 
 const TaskItem: React.FC<TaskItemProps> = ({
+  id,
   title,
   time,
   category,
   priority,
   completed,
+  description,
   onToggleComplete,
 }) => {
-  const categoryColors = {
-    University: 'bg-blue-600 hover:bg-blue-500',
-    Home: 'bg-red-600 hover:bg-red-500',
-    Work: 'bg-yellow-600 hover:bg-yellow-500',
+  const getCategoryColor = (category?: 'University' | 'Home' | 'Work') => {
+    switch (category) {
+      case 'University': return 'bg-blue-500';
+      case 'Home': return 'bg-green-500';
+      case 'Work': return 'bg-purple-500';
+      default: return 'bg-gray-500';
+    }
   };
 
-  const categoryIcons = {
-    University: <GraduationCap className="h-3 w-3 mr-1" />,
-    Home: <Home className="h-3 w-3 mr-1" />,
-    Work: <Briefcase className="h-3 w-3 mr-1" />,
+  const getPriorityColorClass = (priority?: number) => {
+    switch (priority) {
+      case 1: return "text-red-500";
+      case 2: return "text-orange-500";
+      case 3: return "text-yellow-500";
+      case 4: return "text-green-500";
+      default: return "text-gray-400";
+    }
   };
 
   return (
-    <div className="flex items-center bg-gray-800 p-4 rounded-lg shadow-md mb-3">
-      <button onClick={onToggleComplete} className="mr-4 text-gray-400 hover:text-white">
-        {completed ? <CheckCircle className="h-6 w-6" /> : <Circle className="h-6 w-6" />}
-      </button>
+    <div
+      className={cn(
+        "flex items-center p-4 rounded-lg shadow-md transition-all duration-200",
+        completed ? "bg-gray-700 opacity-60 line-through" : "bg-gray-800"
+      )}
+    >
+      <Checkbox
+        id={`task-${id}`}
+        checked={completed}
+        onCheckedChange={() => onToggleComplete(id)}
+        className="mr-4 border-gray-500 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600"
+      />
       <div className="flex-grow">
-        <h3 className={`text-lg font-medium ${completed ? 'line-through text-gray-500' : 'text-white'}`}>
+        <label
+          htmlFor={`task-${id}`}
+          className={cn(
+            "text-lg font-medium cursor-pointer",
+            completed ? "text-gray-400" : "text-white"
+          )}
+        >
           {title}
-        </h3>
-        <p className={`text-sm ${completed ? 'text-gray-600' : 'text-gray-400'}`}>{time}</p>
+        </label>
+        <p className={cn("text-sm", completed ? "text-gray-500" : "text-gray-400")}>
+          {time}
+        </p>
       </div>
-      <div className="flex items-center gap-2">
-        {category && (
-          <Badge className={`px-3 py-1 rounded-sm text-xs ${categoryColors[category]}`}>
-            {categoryIcons[category]}
-            {category}
-          </Badge>
+      <div className="flex items-center space-x-2 ml-4">
+        {priority !== undefined && (
+          <Flag className={cn("h-5 w-5", getPriorityColorClass(priority))} />
         )}
-        {priority && (
-          <Badge variant="secondary" className="px-3 py-1 rounded-full text-xs bg-gray-700 text-gray-300">
-            <Bookmark className="h-3 w-3 mr-1" />
-            {priority}
-          </Badge>
+        {category && (
+          <span
+            className={cn(
+              "px-2 py-1 rounded-full text-xs font-semibold text-white",
+              getCategoryColor(category)
+            )}
+          >
+            {category}
+          </span>
         )}
       </div>
     </div>
