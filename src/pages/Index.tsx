@@ -10,7 +10,7 @@ import BottomNavigation from '@/components/BottomNavigation';
 import AddTaskButton from '@/components/AddTaskButton';
 
 interface Task {
-  id: string;
+  id: string; 
   title: string;
   time: string;
   category?: 'University' | 'Home' | 'Work';
