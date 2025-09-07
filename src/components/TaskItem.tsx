@@ -5,7 +5,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Flag, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { DeleteConfirmationDialog } from './DeleteConfirmationDialog'; // Importar o novo diálogo
+import { DeleteConfirmationDialog } from './DeleteConfirmationDialog';
+import { useNavigate } from 'react-router-dom'; // Importar useNavigate
 
 interface TaskItemProps {
   id: string;
@@ -30,7 +31,8 @@ const TaskItem: React.FC<TaskItemProps> = ({
   onToggleComplete,
   onDeleteTask,
 }) => {
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false); // Estado para controlar o diálogo
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const navigate = useNavigate(); // Inicializar useNavigate
 
   const getCategoryColor = (category?: 'University' | 'Home' | 'Work') => {
     switch (category) {
@@ -51,7 +53,8 @@ const TaskItem: React.FC<TaskItemProps> = ({
     }
   };
 
-  const handleDeleteClick = () => {
+  const handleDeleteClick = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevenir que o clique propague para o item da tarefa
     setIsDeleteDialogOpen(true);
   };
 
@@ -59,19 +62,25 @@ const TaskItem: React.FC<TaskItemProps> = ({
     onDeleteTask(id);
   };
 
+  const handleTaskClick = () => {
+    navigate(`/task/${id}`); // Navegar para a página de detalhes da tarefa
+  };
+
   return (
     <>
       <div
         className={cn(
-          "flex items-center p-4 rounded-lg shadow-md transition-all duration-200",
+          "flex items-center p-4 rounded-lg shadow-md transition-all duration-200 cursor-pointer", // Adicionar cursor-pointer
           completed ? "bg-gray-700 opacity-60 line-through" : "bg-gray-800"
         )}
+        onClick={handleTaskClick} // Adicionar onClick para navegação
       >
         <Checkbox
           id={`task-${id}`}
           checked={completed}
           onCheckedChange={() => onToggleComplete(id)}
           className="mr-4 border-gray-500 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600"
+          onClick={(e) => e.stopPropagation()} // Prevenir que o clique propague para o item da tarefa
         />
         <div className="flex-grow">
           <label
@@ -103,6 +112,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
               variant="outline"
               size="sm"
               className="h-8 px-3 py-1 rounded-md bg-gray-700 border-gray-600 text-white hover:bg-gray-600"
+              onClick={(e) => e.stopPropagation()} // Prevenir que o clique propague
             >
               <Flag className={cn("h-4 w-4 mr-1", getPriorityFlagColorClass(priority))} />
               P {priority}
@@ -112,7 +122,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
             variant="ghost"
             size="icon"
             className="text-gray-400 hover:text-red-500"
-            onClick={handleDeleteClick} // Abrir o diálogo de confirmação
+            onClick={handleDeleteClick}
           >
             <Trash2 className="h-5 w-5" />
           </Button>

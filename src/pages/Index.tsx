@@ -10,52 +10,15 @@ import BottomNavigation from '@/components/BottomNavigation';
 import AddTaskButton from '@/components/AddTaskButton';
 import AddTaskSheetContent from '@/components/AddTaskSheetContent';
 import { Drawer } from '@/components/ui/drawer';
-import { format } from 'date-fns';
 import EmptyState from '@/components/EmptyState';
-
-interface Task {
-  id: string;
-  title: string;
-  time: string;
-  category?: 'University' | 'Home' | 'Work';
-  priority?: number;
-  completed: boolean;
-  description?: string;
-  dateTime?: Date;
-}
+import { useTaskContext } from '@/context/TaskContext'; // Importar o contexto
 
 const Index: React.FC = () => {
-  const [tasks, setTasks] = useState<Task[]>([
-    { id: '1', title: 'Do Math Homework', time: 'Today At 16:45', category: 'University', priority: 1, completed: false, description: 'Do chapter 2 to 5 for next week', dateTime: new Date() },
-    { id: '2', title: 'Tack out dogs', time: 'Today At 18:20', category: 'Home', priority: 2, completed: false, description: 'Walk the dogs for 30 minutes', dateTime: new Date() },
-    { id: '3', title: 'Business meeting with CEO', time: 'Today At 08:15', category: 'Work', priority: 3, completed: false, description: 'Prepare presentation slides', dateTime: new Date() },
-    { id: '4', title: 'Buy Grocery', time: 'Today At 16:45', completed: true, description: 'Milk, eggs, bread, vegetables', dateTime: new Date() },
-  ]);
+  const { tasks, addTask, toggleComplete, deleteTask } = useTaskContext(); // Usar o contexto
   const [isAddTaskSheetOpen, setIsAddTaskSheetOpen] = useState(false);
 
-  const handleToggleComplete = (id: string) => {
-    setTasks(prevTasks =>
-      prevTasks.map(task =>
-        task.id === id ? { ...task, completed: !task.completed } : task
-      )
-    );
-  };
-
-  const handleDeleteTask = (id: string) => {
-    setTasks(prevTasks => prevTasks.filter(task => task.id !== id));
-  };
-
   const handleAddTask = (title: string, description: string, dateTime?: Date, priority?: number) => {
-    const newTask: Task = {
-      id: String(Date.now()),
-      title,
-      description,
-      time: dateTime ? format(dateTime, "PPP 'at' h:mm a") : 'No time set',
-      completed: false,
-      dateTime: dateTime,
-      priority: priority,
-    };
-    setTasks(prevTasks => [...prevTasks, newTask]);
+    addTask(title, description, dateTime, priority);
   };
 
   const activeTasks = tasks.filter(task => !task.completed);
@@ -79,8 +42,8 @@ const Index: React.FC = () => {
                 <TaskItem
                   key={task.id}
                   {...task}
-                  onToggleComplete={() => handleToggleComplete(task.id)}
-                  onDeleteTask={handleDeleteTask} // Passar a função de exclusão
+                  onToggleComplete={() => toggleComplete(task.id)}
+                  onDeleteTask={deleteTask}
                 />
               ))}
             </div>
@@ -95,8 +58,8 @@ const Index: React.FC = () => {
                     <TaskItem
                       key={task.id}
                       {...task}
-                      onToggleComplete={() => handleToggleComplete(task.id)}
-                      onDeleteTask={handleDeleteTask} // Passar a função de exclusão
+                      onToggleComplete={() => toggleComplete(task.id)}
+                      onDeleteTask={deleteTask}
                     />
                   ))}
                 </div>
