@@ -6,13 +6,13 @@ const EmptyState: React.FC = () => {
   return (
     <div className="flex flex-col items-center justify-center text-center p-8 mt-16">
       <img
-        src="https://assets.dyad.ai/empty-state.png" // Placeholder image URL
+        src="https://assets.dyad.ai/empty-screen-illustration.png" // URL da imagem atualizada para corresponder ao anexo
         alt="No tasks"
-        className="w-48 h-48 mb-6 opacity-70"
+        className="w-64 h-auto mb-8 opacity-90" // Ajustes de tamanho e opacidade
       />
-      <h2 className="text-2xl font-bold text-gray-300 mb-2">No tasks yet!</h2>
+      <h2 className="text-2xl font-bold text-white mb-2">What do you want to do today?</h2> {/* Texto atualizado */}
       <p className="text-gray-400 text-lg">
-        Click the '+' button to add your first task.
+        Tap + to add your tasks
       </p>
     </div>
   );
